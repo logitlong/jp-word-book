@@ -143,6 +143,7 @@ export function TodayPage(props: {
                 {firstNew && settings.newOrder === "book" ? `，从${firstGroup?.title ?? ""}的「${firstNew.word}」开始` : ""}。
               </li>
             )}
+            {ids.length > 0 && <li>新词和忘掉的词点了以后，隔几个词会再考一遍，直到排到明天以后才算过关。</li>}
             {group && <li>继续{group.title}：把这个单元没背过的 {groupLeft.length} 词背完，不受每日新词数限制。</li>}
           </ul>
         </section>

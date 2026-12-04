@@ -43,6 +43,9 @@ import { Sprint } from "./Sprint";
 import { FullscreenButton, WordCard } from "./WordCard";
 
 const SYNC_DELAY = 15000;
+/** A word still due within a day comes back after this many other words in the same round. */
+const RETRY_GAP = 5;
+const DAY_MS = 86400000;
 export const TOKEN_URL = "https://github.com/settings/personal-access-tokens/new";
 
 type SyncState =
@@ -192,6 +195,12 @@ function Importer({ level, needsToken, hasDeck, onDone, onBack }: { level: Level
 
 export default function App() {
   const [ready, setReady] = useState(false);
+  // Due counts are worked out while rendering, so a minute tick keeps them current on an idle page.
+  const [, setMinute] = useState(0);
+  useEffect(() => {
+    const timer = window.setInterval(() => setMinute((m) => m + 1), 60000);
+    return () => window.clearInterval(timer);
+  }, []);
   const [notes, setNotes] = useState<Note[] | null>(null);
   const [progress, setProgress] = useState<Progress>(emptyProgress);
   const [settings, setSettings] = useState<Settings>(defaultSettings);
@@ -358,13 +367,15 @@ export default function App() {
 
   const onGrade = (session: StudySession, id: string, rating: Grade) => {
     undoStack.current.push({ progress: progressRef.current, session });
+    const now = new Date();
+    const card = grade(progressRef.current.cards[id], rating, settings.retention, now);
     update((p) => {
       const isNew = !p.cards[id];
-      const key = dayKey();
+      const key = dayKey(now);
       const day = p.log[key] ?? { new: 0, review: 0, again: 0 };
       return {
         ...p,
-        cards: { ...p.cards, [id]: grade(p.cards[id], rating, settings.retention) },
+        cards: { ...p.cards, [id]: card },
         learned: isNew ? { ...p.learned, [key]: [...(p.learned[key] ?? []), id] } : p.learned,
         log: {
           ...p.log,
@@ -376,12 +387,15 @@ export default function App() {
         },
       };
     });
-    // A forgotten word comes back later in this session.
-    const forgotten = rating === Rating.Again;
+    // Until the schedule moves a word a day or more ahead, it comes back later in this round:
+    // a new word known once is asked again before it leaves, and a forgotten one until it is known.
+    const retry = new Date(card.due).getTime() - now.getTime() < DAY_MS;
+    const ids = [...session.ids];
+    if (retry) ids.splice(Math.min(session.index + 1 + RETRY_GAP, ids.length), 0, id);
     advance({
       ...session,
-      ids: forgotten ? [...session.ids, id] : session.ids,
-      again: session.again + (forgotten ? 1 : 0),
+      ids,
+      again: session.again + (rating === Rating.Again ? 1 : 0),
     });
   };
 
