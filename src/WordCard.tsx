@@ -1,3 +1,4 @@
+import { ChevronLeft, ChevronRight, Maximize, Minimize, Settings as SettingsIcon, Star, Volume2, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import type { Note } from "./lib/apkg";
 import { loadExampleAudio, loadNeuralAudio, loadUnitEntries, loadWordAudio, type WordEntry } from "./lib/cloud";
@@ -43,9 +44,7 @@ export function FullscreenButton({ active, onClick }: { active: boolean; onClick
   const label = active ? "退出全屏" : "全屏";
   return (
     <button className="round fullscreen-toggle" onClick={onClick} aria-label={label} title={label}>
-      <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d={active ? "M6 2v4H2M10 2v4h4M6 14v-4H2M10 14v-4h4" : "M2 6V2h4M14 6V2h-4M2 10v4h4M14 10v4h-4"} />
-      </svg>
+      {active ? <Minimize size={18} aria-hidden /> : <Maximize size={18} aria-hidden />}
     </button>
   );
 }
@@ -224,12 +223,12 @@ export function WordCard(props: Props) {
                 <button className="chip" onClick={props.onFamiliar} title="标记已熟悉，不再安排复习（F）">已熟悉 <kbd>F</kbd></button>
               )}
               <button className={`round${starred ? " starred" : ""}`} onClick={props.onStar} aria-pressed={starred} aria-label="加入生词本" title="生词本（S）">
-                {starred ? "★" : "☆"}
+                <Star size={18} fill={starred ? "currentColor" : "none"} aria-hidden />
                 <kbd className="corner">S</kbd>
               </button>
               <FullscreenButton active={props.fullscreen} onClick={props.onFullscreen} />
-              <button className="round" onClick={props.onSettings} aria-label="设置">⚙</button>
-              <button className="round" onClick={props.onClose} aria-label="关闭" title="关闭（Esc）">✕<kbd className="corner">Esc</kbd></button>
+              <button className="round" onClick={props.onSettings} aria-label="设置"><SettingsIcon size={18} aria-hidden /></button>
+              <button className="round" onClick={props.onClose} aria-label="关闭" title="关闭（Esc）"><X size={18} aria-hidden /><kbd className="corner">Esc</kbd></button>
             </div>
           </header>
 
@@ -266,7 +265,7 @@ export function WordCard(props: Props) {
 
                 <div className="listen-row">
                   <button className={`listen${playing === "word" ? " playing" : ""}`} onClick={() => void play()}>
-                    <span className="play-dot">▶</span>听发音<kbd>R</kbd>
+                    <span className="play-dot"><Volume2 size={20} aria-hidden /></span>听发音<kbd>R</kbd>
                   </button>
 {props.extras && !examOnly && (
                   <div className="voices" role="group" aria-label="声音">
@@ -302,7 +301,7 @@ export function WordCard(props: Props) {
                                 aria-label="听例句"
                                 onClick={() => void playFrom(`${note.id}-${i}-${j}`, () => loadExampleAudio(`${note.id}-${i}-${j}`))}
                               >
-                                ▶
+                                <Volume2 size={15} aria-hidden />
                               </button>
                             )}
                             <div>
@@ -354,7 +353,7 @@ export function WordCard(props: Props) {
               {settings.mode === "listen" && (
                 <div className="listen-row">
                   <button className={`listen${playing === "word" ? " playing" : ""}`} onClick={() => void play()}>
-                    <span className="play-dot">▶</span>听发音<kbd>R</kbd>
+                    <span className="play-dot"><Volume2 size={20} aria-hidden /></span>听发音<kbd>R</kbd>
                   </button>
                 </div>
               )}
@@ -367,9 +366,9 @@ export function WordCard(props: Props) {
         <footer className="card-bottom">
           {!study ? (
             <>
-              <button className="ghost" onClick={props.onPrev}>← 上一个</button>
+              <button className="ghost" onClick={props.onPrev}><ChevronLeft size={18} aria-hidden />上一个</button>
               <span className="count">{index + 1} / {total.toLocaleString()}</span>
-              <button className="solid" onClick={props.onNext}>下一个 →</button>
+              <button className="solid" onClick={props.onNext}>下一个<ChevronRight size={18} aria-hidden /></button>
             </>
           ) : !revealed ? (
             <>

@@ -1,3 +1,4 @@
+import { ChevronLeft, ChevronRight, CircleCheck, CircleX, Timer, X } from "lucide-react";
 import { Fragment, useEffect, useState, type ReactNode } from "react";
 import {
   drillId,
@@ -73,7 +74,7 @@ export function ReadingPage({ results, onAnswer, start }: { results: Results; on
     return (
       <section className="g-lesson r-wide">
         <div className="g-lesson-head">
-          <button className="chip" onClick={toMap}>← 读解</button>
+          <button className="chip" onClick={toMap}><ChevronLeft size={16} aria-hidden />读解</button>
           <h2>{view.type === "wrong" ? "错题" : <><span lang="ja">問題{type.no}</span> {type.zh}</>}</h2>
         </div>
         <div className="g-progress">
@@ -83,12 +84,12 @@ export function ReadingPage({ results, onAnswer, start }: { results: Results; on
         </div>
         <PassageView key={p.id + view.i} p={p} lesson={lesson} onAnswer={answer} />
         <div className="g-nav">
-          <button className="ghost" disabled={view.i === 0} onClick={() => { setView({ ...view, i: view.i - 1 }); window.scrollTo(0, 0); }}>← 上一篇</button>
+          <button className="ghost" disabled={view.i === 0} onClick={() => { setView({ ...view, i: view.i - 1 }); window.scrollTo(0, 0); }}><ChevronLeft size={18} aria-hidden />上一篇</button>
           <button
             className="solid"
             onClick={() => (view.i === view.ids.length - 1 ? toMap() : (setView({ ...view, i: view.i + 1 }), window.scrollTo(0, 0)))}
           >
-            {view.i === view.ids.length - 1 ? "回到读解" : "下一篇 →"}
+            {view.i === view.ids.length - 1 ? "回到读解" : <>下一篇<ChevronRight size={18} aria-hidden /></>}
           </button>
         </div>
       </section>
@@ -188,7 +189,7 @@ function LessonView(props: { lesson: ReadingLesson; i: number; results: Results;
   return (
     <section className="g-lesson">
       <div className="g-lesson-head">
-        <button className="chip" onClick={props.onDone}>← 读解</button>
+        <button className="chip" onClick={props.onDone}><ChevronLeft size={16} aria-hidden />读解</button>
         <h2>读解技巧课</h2>
       </div>
       <div className="g-progress">
@@ -199,8 +200,8 @@ function LessonView(props: { lesson: ReadingLesson; i: number; results: Results;
       <p className="muted g-stepname">{step.name}</p>
       {step.render({ results: props.results, onAnswer: props.onAnswer })}
       <div className="g-nav">
-        <button className="ghost" disabled={props.i === 0} onClick={() => go(props.i - 1)}>← 上一步</button>
-        <button className="solid" onClick={() => (last ? props.onDone() : go(props.i + 1))}>{last ? "开始练习" : "下一步 →"}</button>
+        <button className="ghost" disabled={props.i === 0} onClick={() => go(props.i - 1)}><ChevronLeft size={18} aria-hidden />上一步</button>
+        <button className="solid" onClick={() => (last ? props.onDone() : go(props.i + 1))}>{last ? "开始练习" : <>下一步<ChevronRight size={18} aria-hidden /></>}</button>
       </div>
     </section>
   );
@@ -283,7 +284,7 @@ function Drill({ lesson, i, onAnswer }: { lesson: ReadingLesson; i: number; onAn
           </button>
         ))}
       </div>
-      {picked && <div className={`g-fb ${picked === d.ans ? "ok" : "ng"}`}><p>{picked === d.ans ? "✓ 对了　" : "✗ "}{d.why}</p></div>}
+      {picked && <div className={`g-fb ${picked === d.ans ? "ok" : "ng"}`}><p>{picked === d.ans ? <><CircleCheck size={17} className="fb-icon" aria-hidden />对了　</> : <CircleX size={17} className="fb-icon" aria-hidden />}{d.why}</p></div>}
     </div>
   );
 }
@@ -377,7 +378,7 @@ function PassageView({ p, lesson, onAnswer }: { p: Passage; lesson: ReadingLesso
     <>
       <div className="r-head">
         <span lang="ja" className="ja"><b>{p.title}</b></span>
-        <span className={`r-timer${seconds > target ? " over" : ""}`}>⏱ {clock(seconds)} / 建议 {type.minutes}:00</span>
+        <span className={`r-timer${seconds > target ? " over" : ""}`}><Timer size={15} aria-hidden />{clock(seconds)} / 建议 {type.minutes}:00</span>
       </div>
       <p className="muted r-tipline">{type.tip}</p>
       <div className="r-split">
@@ -496,14 +497,14 @@ function QuestionBlock({ q, n, lesson, onAnswer }: { q: ReadingQuestion; n: numb
   return (
     <div className="panel g-panel r-q">
       <p lang="ja" className="g-q ja">{n > 0 && <span className="r-qno">{n}</span>}{q.stem}</p>
-      {!submitted && <p className="muted">先点 ✗ 排除错的，再选剩下的那个。</p>}
+      {!submitted && <p className="muted">先点 <X size={14} className="inline-icon" aria-label="排除" /> 排除错的，再选剩下的那个。</p>}
       <div className="r-opts">
         {q.options.map((o, i) => {
           const k = i + 1;
           const cls = submitted ? (k === q.ans ? " ok" : k === picked ? " ng" : " dim") : crossed.has(k) ? " crossed" : picked === k ? " picked" : "";
           return (
             <div key={k} className={`r-opt${cls}`}>
-              <button className="r-x" disabled={submitted} aria-label={crossed.has(k) ? "取消排除" : "排除"} onClick={() => toggle(k)}>✗</button>
+              <button className="r-x" disabled={submitted} aria-label={crossed.has(k) ? "取消排除" : "排除"} onClick={() => toggle(k)}><X size={18} aria-hidden /></button>
               <button lang="ja" className="r-opt-text ja" disabled={submitted || crossed.has(k)} onClick={() => setPicked(k)}>
                 <span className="g-k">{k}</span>{o.text}
               </button>
@@ -521,7 +522,7 @@ function QuestionBlock({ q, n, lesson, onAnswer }: { q: ReadingQuestion; n: numb
         <button className="solid r-submit" disabled={!picked} onClick={submit}>确定</button>
       ) : (
         <div className={`g-fb ${ok ? "ok" : "ng"}`}>
-          <p>{ok ? "✓ 正确" : `✗ 正确答案是 ${q.ans}`}{crossed.size > 0 && `　排除了 ${crossed.size} 个${[...crossed].includes(q.ans) ? "（把正解也排除了）" : ""}`}</p>
+          <p>{ok ? <><CircleCheck size={17} className="fb-icon" aria-hidden />正确</> : <><CircleX size={17} className="fb-icon" aria-hidden />正确答案是 {q.ans}</>}{crossed.size > 0 && `　排除了 ${crossed.size} 个${[...crossed].includes(q.ans) ? "（把正解也排除了）" : ""}`}</p>
           {q.note && <p className="muted">{q.note}</p>}
         </div>
       )}

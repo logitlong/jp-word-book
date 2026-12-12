@@ -1,3 +1,4 @@
+import { Moon, Settings as SettingsIcon, Sun } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { parseApkg, type Note } from "./lib/apkg";
 import { checkToken, downloadNotes, syncProgress } from "./lib/cloud";
@@ -474,9 +475,9 @@ export default function App() {
             title={dark ? "切换到浅色模式" : "切换到深色模式"}
             onClick={() => changeSettings({ theme: dark ? "light" : "dark" })}
           >
-            {dark ? "☀" : "☾"}
+            {dark ? <Sun size={18} aria-hidden /> : <Moon size={18} aria-hidden />}
           </button>
-          <button className="round" onClick={() => setShowSettings(true)} aria-label="设置">⚙</button>
+          <button className="round" onClick={() => setShowSettings(true)} aria-label="设置"><SettingsIcon size={18} aria-hidden /></button>
         </div>
       </header>
 

@@ -1,3 +1,4 @@
+import { X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { Note } from "./lib/apkg";
 import { loadNeuralAudio, loadWordAudio } from "./lib/cloud";
@@ -58,7 +59,7 @@ export function Sprint(props: { title: string; notes: Note[]; onClose: () => voi
             props.onClose();
           }}
         >
-          ✕
+          <X size={18} aria-hidden />
         </button>
       </header>
       {note ? (

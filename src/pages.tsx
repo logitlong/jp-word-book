@@ -1,3 +1,4 @@
+import { Star } from "lucide-react";
 import { PERSONAL } from "./lib/edition";
 import { useMemo, useState } from "react";
 import type { Note } from "./lib/apkg";
@@ -449,7 +450,7 @@ export function WordsPage(props: {
                   aria-label={`${n.word}加入生词本`}
                   onClick={() => props.onStar(n.id)}
                 >
-                  {progress.starred[n.id] ? "★" : "☆"}
+                  <Star size={16} fill={progress.starred[n.id] ? "currentColor" : "none"} aria-hidden />
                 </button>
                 {status === "familiar" && <button onClick={() => props.onUnfamiliar(n.id)}>取消熟悉</button>}
               </div>

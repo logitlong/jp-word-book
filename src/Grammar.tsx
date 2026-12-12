@@ -1,3 +1,4 @@
+import { ArrowDownRight, ArrowRight, ChevronLeft, ChevronRight, CircleCheck, CircleX } from "lucide-react";
 import { Fragment, useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { checkId, loadGrammar, mastery, quizId, savedStep, saveStep, sortId, unitProgress, type GrammarBook, type GrammarItem, type GrammarUnit } from "./lib/grammar";
 import { shuffled } from "./lib/store";
@@ -193,7 +194,7 @@ export function GrammarPage({ results, onAnswer, start }: { results: Results; on
   return (
     <section className="g-lesson">
       <div className="g-lesson-head">
-        <button className="chip" onClick={() => setView({ kind: "map" })}>← 文法地图</button>
+        <button className="chip" onClick={() => setView({ kind: "map" })}><ChevronLeft size={16} aria-hidden />文法地图</button>
         <h2 lang={view.wrong ? undefined : "ja"}>{view.title}</h2>
       </div>
       <div className="g-progress" role="list">
@@ -204,8 +205,8 @@ export function GrammarPage({ results, onAnswer, start }: { results: Results; on
       <p className="muted g-stepname">{step.name}</p>
       {body}
       <div className="g-nav">
-        <button className="ghost" disabled={view.i === 0} onClick={() => go(view.i - 1)}>← 上一步</button>
-        <button className="solid" onClick={() => (last ? setView({ kind: "map" }) : go(view.i + 1))}>{last ? "回到地图" : "下一步 →"}</button>
+        <button className="ghost" disabled={view.i === 0} onClick={() => go(view.i - 1)}><ChevronLeft size={18} aria-hidden />上一步</button>
+        <button className="solid" onClick={() => (last ? setView({ kind: "map" }) : go(view.i + 1))}>{last ? "回到地图" : <>下一步<ChevronRight size={18} aria-hidden /></>}</button>
       </div>
       <p className="muted g-keys"><kbd>←</kbd> <kbd>→</kbd> 切换步骤 · <kbd>1</kbd>–<kbd>4</kbd> 选答案 · <kbd>空格</kbd> 展开例句</p>
     </section>
@@ -221,10 +222,10 @@ function Intro({ unit }: { unit: GrammarUnit }) {
         <p>{unit.intro.core}</p>
         <div className="g-flow">
           <div className="g-box">{unit.intro.flow.a}</div>
-          <div className="g-arrow">按理说 →</div>
+          <div className="g-arrow">按理说<ArrowRight size={14} aria-hidden /></div>
           <div className="g-box expect">{unit.intro.flow.expect}</div>
           <div />
-          <div className="g-arrow">实际 ↘</div>
+          <div className="g-arrow">实际<ArrowDownRight size={14} aria-hidden /></div>
           <div className="g-box real">{unit.intro.flow.real}</div>
         </div>
       </div>
@@ -338,7 +339,7 @@ function Check({ cat, unit, idx, onAnswer }: { cat: string; unit: GrammarUnit; i
       </div>
       {picked && (
         <div className={`g-fb ${ok ? "ok" : "ng"}`}>
-          <p>{ok ? "✓ 对了" : <>✗ 应该是 <b lang="ja" className="ja">{q.target.pattern}</b></>}</p>
+          <p>{ok ? <><CircleCheck size={17} className="fb-icon" aria-hidden />对了</> : <><CircleX size={17} className="fb-icon" aria-hidden />应该是 <b lang="ja" className="ja">{q.target.pattern}</b></>}</p>
           <p lang="ja" className="ja"><Marked text={q.ex.ja} /></p>
           <p className="muted">{q.ex.zh}</p>
         </div>
@@ -392,7 +393,7 @@ function QuizStep({ cat, unit, i, onAnswer, onJump }: { cat: string; unit: Gramm
       </div>
       {picked > 0 && (
         <div className={`g-fb ${ok ? "ok" : "ng"}`}>
-          <p>{ok ? "✓ 正确" : `✗ 正确答案是 ${q.ans}`}　{q.why}</p>
+          <p>{ok ? <><CircleCheck size={17} className="fb-icon" aria-hidden />正确</> : <><CircleX size={17} className="fb-icon" aria-hidden />正确答案是 {q.ans}</>}　{q.why}</p>
           {it && <p>考点：<button lang="ja" className="g-link ja" onClick={() => onJump(it.id)}>{it.pattern}</button></p>}
         </div>
       )}
@@ -442,7 +443,7 @@ function SortStep({ cat, unit, i, onAnswer, onJump }: { cat: string; unit: Gramm
       </div>
       {done && (
         <div className={`g-fb ${ok ? "ok" : "ng"}`}>
-          <p>{ok ? "✓ 正确" : `✗ 正确顺序 ${q.order.join("")}`}　★ 的答案是 <b>{q.order[q.star - 1]}</b></p>
+          <p>{ok ? <><CircleCheck size={17} className="fb-icon" aria-hidden />正确</> : <><CircleX size={17} className="fb-icon" aria-hidden />正确顺序 {q.order.join("")}</>}　★ 的答案是 <b>{q.order[q.star - 1]}</b></p>
           <p lang="ja" className="ja">{q.pre + q.order.map((n) => q.pieces[n - 1]).join("") + q.post}</p>
           <p>
             {it && <>考点：<button lang="ja" className="g-link ja" onClick={() => onJump(it.id)}>{it.pattern}</button></>}

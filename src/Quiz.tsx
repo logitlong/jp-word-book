@@ -1,3 +1,4 @@
+import { X } from "lucide-react";
 import { Fragment, useEffect, useMemo, useState, type CSSProperties } from "react";
 import type { Note } from "./lib/apkg";
 import { loadUnitEntries, type WordEntry } from "./lib/cloud";
@@ -265,7 +266,7 @@ export function Quiz(props: {
         style={{ "--quiz-scale": props.fontScale } as CSSProperties}
       >
         <FontStepper label="题目字号" scale={props.fontScale} onChange={props.onFontScale} />
-        <button className="round sheet-close" onClick={props.onClose} aria-label="关闭">✕</button>
+        <button className="round sheet-close" onClick={props.onClose} aria-label="关闭"><X size={18} aria-hidden /></button>
         {!questions ? (
           <>
             <p className="sheet-meta">{props.title} · {MODE_LABEL[props.mode]}</p>
