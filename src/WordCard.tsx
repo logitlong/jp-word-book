@@ -29,7 +29,7 @@ const TEXT_OR_CONTROL = "button, textarea, input, a, h1, h2, p, span, kbd";
 
 function PitchReading({ reading, accent }: { reading: string; accent: number }) {
   return (
-    <span className="pitch" aria-label={`${reading}，声调 ${accent}`}>
+    <span className="pitch" lang="ja" aria-label={`${reading}，声调 ${accent}`}>
       {pitchPattern(reading, accent).map((m, i) => (
         <span key={i} className={`mora${m.high ? " high" : ""}${m.step ? " step" : ""}${m.drop ? " drop" : ""}`}>
           {m.text}
@@ -236,7 +236,7 @@ export function WordCard(props: Props) {
           {revealed ? (
             <div className="card-body">
               <div className="card-side">
-                <h1 className="headword">{note.word}</h1>
+                <h1 className="headword" lang="ja">{note.word}</h1>
                 {entry?.sittings && (
                   <p className="sittings">{entry.tested ? "出题词 · " : ""}{entry.sittings.join("、")}</p>
                 )}
@@ -250,7 +250,7 @@ export function WordCard(props: Props) {
                       </>
                     ) : (
                       <>
-                        <span className="pitch">{note.reading}</span>
+                        <span className="pitch" lang="ja">{note.reading}</span>
                         <span className="accent-mark">{circled(a)}</span>
                         <span className="accent-type">牌组标注有误，无法画声调</span>
                       </>
@@ -259,7 +259,7 @@ export function WordCard(props: Props) {
                 ))}
                 {!note.accents.length && (
                   <div className="reading-row">
-                    <span className="pitch">{note.reading}</span>
+                    <span className="pitch" lang="ja">{note.reading}</span>
                     <span className="accent-type">牌组未标声调</span>
                   </div>
                 )}
@@ -293,7 +293,7 @@ export function WordCard(props: Props) {
                     {entry.senses.map((sense, i) => (
                       <li key={i}>
                         <p className="sense-zh"><span className="pos">{sense.pos}</span>{sense.zh}</p>
-                        {sense.ja && <p className="sense-ja">{sense.ja}</p>}
+                        {sense.ja && <p className="sense-ja" lang="ja">{sense.ja}</p>}
                         {sense.examples.map((example, j) => (
                           <div className="example" key={j}>
                             {!entry.sittings && (
@@ -346,7 +346,7 @@ export function WordCard(props: Props) {
           ) : (
             <>
               {showWord ? (
-                <h1 className="headword">{note.word}</h1>
+                <h1 className="headword" lang="ja">{note.word}</h1>
               ) : (
                 <h1 className="headword hidden-word">？</h1>
               )}

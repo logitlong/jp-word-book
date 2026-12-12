@@ -74,7 +74,7 @@ export function ReadingPage({ results, onAnswer, start }: { results: Results; on
       <section className="g-lesson r-wide">
         <div className="g-lesson-head">
           <button className="chip" onClick={toMap}>← 读解</button>
-          <h2>{view.type === "wrong" ? "错题" : `問題${type.no} ${type.zh}`}</h2>
+          <h2>{view.type === "wrong" ? "错题" : <><span lang="ja">問題{type.no}</span> {type.zh}</>}</h2>
         </div>
         <div className="g-progress">
           {view.ids.map((id, k) => (
@@ -118,7 +118,7 @@ export function ReadingPage({ results, onAnswer, start }: { results: Results; on
           const ok = ids.filter((id) => results[id]?.ok).length;
           return (
             <button key={t.id} className="panel r-type" onClick={() => openType(t.id)}>
-              <span className="r-no">問題{t.no}</span>
+              <span className="r-no" lang="ja">問題{t.no}</span>
               <b>{t.zh}</b>
               <span className="muted">{t.len} · 考试 {t.count} · 建议 {t.minutes} 分钟/篇</span>
               <span className="g-bar"><i style={{ width: `${ids.length ? (ok / ids.length) * 100 : 0}%` }} /></span>
@@ -213,8 +213,8 @@ function TypesOverview({ lesson }: { lesson: ReadingLesson }) {
       <div className="r-table">
         {lesson.types.map((t) => (
           <div key={t.id} className="r-table-row">
-            <span className="r-no">問題{t.no}</span>
-            <span><b className="ja">{t.name}</b><span className="muted">{t.len} · {t.count}</span></span>
+            <span className="r-no" lang="ja">問題{t.no}</span>
+            <span><b lang="ja" className="ja">{t.name}</b><span className="muted">{t.len} · {t.count}</span></span>
             <span className="r-tip">{t.tip}</span>
           </div>
         ))}
@@ -234,7 +234,7 @@ function Relations({ lesson }: { lesson: ReadingLesson }) {
         {r.kinds.map((k) => (
           <div key={k.id} className={`r-kind ${k.id}`}>
             <b>{k.sym}</b>
-            <span className="ja">{k.name}</span>
+            <span lang="ja" className="ja">{k.name}</span>
             <span className="muted">{k.zh}</span>
           </div>
         ))}
@@ -269,7 +269,7 @@ function Drill({ lesson, i, onAnswer }: { lesson: ReadingLesson; i: number; onAn
   return (
     <div className="panel g-panel">
       <h2 className="g-h">A 和 B 是什么关系？ <span className="muted">{d.level}</span></h2>
-      <p className="g-q ja"><AB text={d.text} /></p>
+      <p lang="ja" className="g-q ja"><AB text={d.text} /></p>
       <div className="r-kinds pick">
         {lesson.relations.kinds.map((k) => (
           <button
@@ -279,7 +279,7 @@ function Drill({ lesson, i, onAnswer }: { lesson: ReadingLesson; i: number; onAn
             onClick={() => pick(k.id)}
           >
             <b>{k.sym}</b>
-            <span className="ja">{k.name}</span>
+            <span lang="ja" className="ja">{k.name}</span>
           </button>
         ))}
       </div>
@@ -313,7 +313,7 @@ function Traps({ lesson }: { lesson: ReadingLesson }) {
         {TRAP_ORDER.map((t) => (
           <div key={t} className="r-trap-def">
             <span className={`r-trap ${t}`}>{lesson.traps[t].name}</span>
-            <span><span className="ja muted">{lesson.traps[t].ja}</span>　{lesson.traps[t].desc}</span>
+            <span><span lang="ja" className="ja muted">{lesson.traps[t].ja}</span>　{lesson.traps[t].desc}</span>
           </div>
         ))}
         <p className="muted">前四种是书里讲的；「答非所问」是我加的，长文题里很常见。</p>
@@ -323,9 +323,9 @@ function Traps({ lesson }: { lesson: ReadingLesson }) {
         {lesson.trapExamples.map((ex, k) => (
           <div key={k} className="r-trap-ex">
             <span className={`r-trap ${ex.trap}`}>{lesson.traps[ex.trap].name}</span>
-            <p className="ja">本文：{ex.text}</p>
-            <p className="ja">問題：{ex.q}</p>
-            <p className="ja r-strike">選択肢：{ex.opt}</p>
+            <p lang="ja" className="ja">本文：{ex.text}</p>
+            <p lang="ja" className="ja">問題：{ex.q}</p>
+            <p lang="ja" className="ja r-strike">選択肢：{ex.opt}</p>
             <p className="muted">{ex.why}</p>
           </div>
         ))}
@@ -341,8 +341,8 @@ function Example({ lesson, i, onAnswer }: { lesson: ReadingLesson; i: number; on
     <>
       <div className="panel g-panel">
         <h2 className="g-h">本文</h2>
-        <p className="r-text ja">{ex.text}</p>
-        {done && <p className="r-summary">本文をまとめると：<span className="ja">{ex.summary}</span></p>}
+        <p lang="ja" className="r-text ja">{ex.text}</p>
+        {done && <p className="r-summary" lang="ja">本文をまとめると：<span lang="ja" className="ja">{ex.summary}</span></p>}
       </div>
       <QuestionBlock q={ex.q} n={0} lesson={lesson} onAnswer={(ok, trap) => { onAnswer(exampleId(i), ok, trap); setDone(true); }} />
     </>
@@ -376,7 +376,7 @@ function PassageView({ p, lesson, onAnswer }: { p: Passage; lesson: ReadingLesso
   return (
     <>
       <div className="r-head">
-        <span className="ja"><b>{p.title}</b></span>
+        <span lang="ja" className="ja"><b>{p.title}</b></span>
         <span className={`r-timer${seconds > target ? " over" : ""}`}>⏱ {clock(seconds)} / 建议 {type.minutes}:00</span>
       </div>
       <p className="muted r-tipline">{type.tip}</p>
@@ -395,10 +395,10 @@ function PassageView({ p, lesson, onAnswer }: { p: Passage; lesson: ReadingLesso
           {p.notes.length > 0 && (
             <div className="r-notes">
               <button className="g-link" onClick={() => setShowNotes(!showNotes)}>{showNotes ? "收起注释" : `注释（${p.notes.length}）`}</button>
-              {showNotes && <dl>{p.notes.map((n) => <Fragment key={n.term}><dt className="ja">{n.term}</dt><dd className="ja">{n.def}</dd></Fragment>)}</dl>}
+              {showNotes && <dl>{p.notes.map((n) => <Fragment key={n.term}><dt lang="ja" className="ja">{n.term}</dt><dd lang="ja" className="ja">{n.def}</dd></Fragment>)}</dl>}
             </div>
           )}
-          {p.source && <p className="muted r-source ja">（{p.source}による）</p>}
+          {p.source && <p lang="ja" className="muted r-source ja">（{p.source}による）</p>}
         </div>
         <div className="r-questions">
           {p.questions.map((q, k) => (
@@ -450,7 +450,7 @@ function PassageText({ text, evidence, info }: { text: string; evidence: string[
     else paragraphs[paragraphs.length - 1].push(c);
   }
   return (
-    <div className={`r-text ja${info ? " info" : ""}`}>
+    <div lang="ja" className={`r-text ja${info ? " info" : ""}`}>
       {paragraphs.map((para, pi) => {
         const runs: { text: string; under: string; hl: boolean; first: boolean }[] = [];
         para.forEach((c, k) => {
@@ -495,7 +495,7 @@ function QuestionBlock({ q, n, lesson, onAnswer }: { q: ReadingQuestion; n: numb
 
   return (
     <div className="panel g-panel r-q">
-      <p className="g-q ja">{n > 0 && <span className="r-qno">{n}</span>}{q.stem}</p>
+      <p lang="ja" className="g-q ja">{n > 0 && <span className="r-qno">{n}</span>}{q.stem}</p>
       {!submitted && <p className="muted">先点 ✗ 排除错的，再选剩下的那个。</p>}
       <div className="r-opts">
         {q.options.map((o, i) => {
@@ -504,7 +504,7 @@ function QuestionBlock({ q, n, lesson, onAnswer }: { q: ReadingQuestion; n: numb
           return (
             <div key={k} className={`r-opt${cls}`}>
               <button className="r-x" disabled={submitted} aria-label={crossed.has(k) ? "取消排除" : "排除"} onClick={() => toggle(k)}>✗</button>
-              <button className="r-opt-text ja" disabled={submitted || crossed.has(k)} onClick={() => setPicked(k)}>
+              <button lang="ja" className="r-opt-text ja" disabled={submitted || crossed.has(k)} onClick={() => setPicked(k)}>
                 <span className="g-k">{k}</span>{o.text}
               </button>
               {submitted && (

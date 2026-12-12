@@ -146,7 +146,7 @@ export function GrammarPage({ results, onAnswer, start }: { results: Results; on
               <button key={c.id} className={`g-node${unit ? "" : " locked"}${p >= 0.9 ? " done" : ""}`} disabled={!unit} onClick={() => openLesson(c.id)}>
                 <span className="g-no" style={{ "--p": p } as CSSProperties}>{c.no}</span>
                 <span className="g-node-text">
-                  <b>{c.name}</b>
+                  <b lang="ja">{c.name}</b>
                   <span className="muted">{c.zh}{unit ? ` · ${unit.items.length} 个文法 · 掌握 ${Math.round(p * 100)}%` : " · 待导入"}</span>
                 </span>
               </button>
@@ -194,7 +194,7 @@ export function GrammarPage({ results, onAnswer, start }: { results: Results; on
     <section className="g-lesson">
       <div className="g-lesson-head">
         <button className="chip" onClick={() => setView({ kind: "map" })}>← 文法地图</button>
-        <h2>{view.title}</h2>
+        <h2 lang={view.wrong ? undefined : "ja"}>{view.title}</h2>
       </div>
       <div className="g-progress" role="list">
         {view.steps.map((s, k) => (
@@ -234,7 +234,7 @@ function Intro({ unit }: { unit: GrammarUnit }) {
           <div key={g.id} className="g-group">
             <b>{g.title}</b>
             <p className="muted">{g.desc}</p>
-            <div className="g-chips">{g.items.map((id) => <span key={id} className="g-chip ja">{pattern(id)}</span>)}</div>
+            <div className="g-chips">{g.items.map((id) => <span key={id} lang="ja" className="g-chip ja">{pattern(id)}</span>)}</div>
           </div>
         ))}
         <p className="muted">接下来一个一个学。每学完一个，会从已经学过的里面抽一句来考你。</p>
@@ -261,15 +261,15 @@ function ItemStep({ cat, unit, it, idx, onAnswer }: { cat: string; unit: Grammar
   return (
     <>
       <div className="panel g-panel">
-        <p className="g-pattern ja">{it.pattern}{it.alt && <small>{it.alt}</small>}</p>
+        <p lang="ja" className="g-pattern ja">{it.pattern}{it.alt && <small>{it.alt}</small>}</p>
         <p className="g-meaning">{it.zh}</p>
-        <p className="muted ja">{it.ja}</p>
+        <p lang="ja" className="muted ja">{it.ja}</p>
         <p className="g-label">接续</p>
         {it.connect.map((row, r) => (
-          <div key={r} className="g-formula ja">{row.map(([text, kind], k) => <span key={k} className={`g-blk ${kind}`}>{text}</span>)}</div>
+          <div key={r} lang="ja" className="g-formula ja">{row.map(([text, kind], k) => <span key={k} className={`g-blk ${kind}`}>{text}</span>)}</div>
         ))}
         <p className="g-label">常见搭配</p>
-        <div className="g-chips ja">{it.colloc.map((c) => <span key={c} className="g-chip">{c}</span>)}</div>
+        <div lang="ja" className="g-chips ja">{it.colloc.map((c) => <span key={c} className="g-chip">{c}</span>)}</div>
       </div>
       {!open ? (
         <button className="ghost g-reveal" onClick={() => setOpen(true)}>看例句和注意点</button>
@@ -288,7 +288,7 @@ function ItemStep({ cat, unit, it, idx, onAnswer }: { cat: string; unit: Grammar
                   return next;
                 })}
               >
-                <span className="ja"><Marked text={ex.ja} /></span>
+                <span lang="ja" className="ja"><Marked text={ex.ja} /></span>
                 {shown.has(k) && <span className="muted">{ex.zh}</span>}
               </button>
             ))}
@@ -328,18 +328,18 @@ function Check({ cat, unit, idx, onAnswer }: { cat: string; unit: GrammarUnit; i
   return (
     <div className="panel g-panel">
       <h2 className="g-h">小检查 <span className="muted">{q.review ? "复习前面的" : "刚学的"}</span></h2>
-      <p className="g-q ja"><Marked text={q.ex.ja} blank /></p>
+      <p lang="ja" className="g-q ja"><Marked text={q.ex.ja} blank /></p>
       <div className="g-opts">
         {q.opts.map((o, k) => (
-          <button key={o.id} className={`g-opt ja${picked && o.id === q.target.id ? " ok" : ""}${picked === o.id && !ok ? " ng" : ""}`} disabled={!!picked} onClick={() => pick(o.id)}>
+          <button key={o.id} lang="ja" className={`g-opt ja${picked && o.id === q.target.id ? " ok" : ""}${picked === o.id && !ok ? " ng" : ""}`} disabled={!!picked} onClick={() => pick(o.id)}>
             <span className="g-k">{k + 1}</span>{o.pattern}
           </button>
         ))}
       </div>
       {picked && (
         <div className={`g-fb ${ok ? "ok" : "ng"}`}>
-          <p>{ok ? "✓ 对了" : <>✗ 应该是 <b className="ja">{q.target.pattern}</b></>}</p>
-          <p className="ja"><Marked text={q.ex.ja} /></p>
+          <p>{ok ? "✓ 对了" : <>✗ 应该是 <b lang="ja" className="ja">{q.target.pattern}</b></>}</p>
+          <p lang="ja" className="ja"><Marked text={q.ex.ja} /></p>
           <p className="muted">{q.ex.zh}</p>
         </div>
       )}
@@ -354,7 +354,7 @@ function Compare({ unit }: { unit: GrammarUnit }) {
         <h2 className="g-h">一句话区分</h2>
         {unit.compare.map((c, k) => (
           <div key={k} className="g-vs">
-            <div className="ja"><b>{c.a}</b><span className="muted">vs</span><b>{c.b}</b></div>
+            <div lang="ja" className="ja"><b>{c.a}</b><span className="muted">vs</span><b>{c.b}</b></div>
             <p>{c.point}</p>
           </div>
         ))}
@@ -381,11 +381,11 @@ function QuizStep({ cat, unit, i, onAnswer, onJump }: { cat: string; unit: Gramm
 
   return (
     <div className="panel g-panel">
-      <p className="muted ja">次の文の（　）に入れるのに最もよいものを、1・2・3・4から一つ選びなさい。</p>
-      <p className="g-q ja">{q.q}</p>
+      <p lang="ja" className="muted ja">次の文の（　）に入れるのに最もよいものを、1・2・3・4から一つ選びなさい。</p>
+      <p lang="ja" className="g-q ja">{q.q}</p>
       <div className="g-opts">
         {q.opts.map((o, k) => (
-          <button key={k} className={`g-opt ja${picked && k + 1 === q.ans ? " ok" : ""}${picked === k + 1 && !ok ? " ng" : ""}`} disabled={!!picked} onClick={() => pick(k + 1)}>
+          <button key={k} lang="ja" className={`g-opt ja${picked && k + 1 === q.ans ? " ok" : ""}${picked === k + 1 && !ok ? " ng" : ""}`} disabled={!!picked} onClick={() => pick(k + 1)}>
             <span className="g-k">{k + 1}</span>{o}
           </button>
         ))}
@@ -393,7 +393,7 @@ function QuizStep({ cat, unit, i, onAnswer, onJump }: { cat: string; unit: Gramm
       {picked > 0 && (
         <div className={`g-fb ${ok ? "ok" : "ng"}`}>
           <p>{ok ? "✓ 正确" : `✗ 正确答案是 ${q.ans}`}　{q.why}</p>
-          {it && <p>考点：<button className="g-link ja" onClick={() => onJump(it.id)}>{it.pattern}</button></p>}
+          {it && <p>考点：<button lang="ja" className="g-link ja" onClick={() => onJump(it.id)}>{it.pattern}</button></p>}
         </div>
       )}
     </div>
@@ -417,9 +417,9 @@ function SortStep({ cat, unit, i, onAnswer, onJump }: { cat: string; unit: Gramm
 
   return (
     <div className="panel g-panel">
-      <p className="muted ja">次の文の ★ に入る最もよいものを、1・2・3・4から一つ選びなさい。</p>
+      <p lang="ja" className="muted ja">次の文の ★ に入る最もよいものを、1・2・3・4から一つ選びなさい。</p>
       <p className="muted">按顺序点下面的词块填进空格，点已填的空格可以取消。</p>
-      <p className="g-sentence ja">
+      <p lang="ja" className="g-sentence ja">
         {q.pre}
         {[0, 1, 2, 3].map((k) => (
           <button
@@ -433,9 +433,9 @@ function SortStep({ cat, unit, i, onAnswer, onJump }: { cat: string; unit: Gramm
         ))}
         {q.post}
       </p>
-      <div className="g-pieces ja">
+      <div lang="ja" className="g-pieces ja">
         {q.pieces.map((p, k) => (
-          <button key={k} className="g-opt" disabled={done || order.includes(k + 1)} onClick={() => add(k + 1)}>
+          <button key={k} className="g-opt" lang="ja" disabled={done || order.includes(k + 1)} onClick={() => add(k + 1)}>
             <span className="g-k">{k + 1}</span>{p}
           </button>
         ))}
@@ -443,9 +443,9 @@ function SortStep({ cat, unit, i, onAnswer, onJump }: { cat: string; unit: Gramm
       {done && (
         <div className={`g-fb ${ok ? "ok" : "ng"}`}>
           <p>{ok ? "✓ 正确" : `✗ 正确顺序 ${q.order.join("")}`}　★ 的答案是 <b>{q.order[q.star - 1]}</b></p>
-          <p className="ja">{q.pre + q.order.map((n) => q.pieces[n - 1]).join("") + q.post}</p>
+          <p lang="ja" className="ja">{q.pre + q.order.map((n) => q.pieces[n - 1]).join("") + q.post}</p>
           <p>
-            {it && <>考点：<button className="g-link ja" onClick={() => onJump(it.id)}>{it.pattern}</button></>}
+            {it && <>考点：<button lang="ja" className="g-link ja" onClick={() => onJump(it.id)}>{it.pattern}</button></>}
             {!ok && <button className="g-link" onClick={() => setOrder([])}>　再排一次</button>}
           </p>
         </div>
@@ -473,7 +473,7 @@ function Summary(props: { cat: string; unit: GrammarUnit; results: Results; hasW
           const m = Math.round(mastery(cat, unit, it.id, results) * 100);
           return (
             <div key={it.id} className="g-mastery">
-              <button className="g-link ja" onClick={() => props.onJump(it.id)}>{it.pattern}</button>
+              <button lang="ja" className="g-link ja" onClick={() => props.onJump(it.id)}>{it.pattern}</button>
               <span className="g-bar"><i style={{ width: `${m}%` }} /></span>
               <span className="muted">{m}%</span>
             </div>

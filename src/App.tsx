@@ -149,7 +149,7 @@ function Importer({ level, needsToken, hasDeck, onDone, onBack }: { level: Level
 
   return (
     <main className="importer">
-      <h1>合格線</h1>
+      <h1 lang="ja">合格線</h1>
       {needsToken && (
         <section className="connect">
           <h2>填写访问令牌</h2>
@@ -447,7 +447,7 @@ export default function App() {
     <div className="page">
       <header className="top-bar">
         <div>
-          <h1>{PERSONAL ? (PAGE_TITLE[tab] ?? LEVEL_TITLE[settings.level]) : LEVEL_TITLE[settings.level]}</h1>
+          <h1 lang={PERSONAL && tab === "today" ? "ja" : undefined}>{PERSONAL ? (PAGE_TITLE[tab] ?? LEVEL_TITLE[settings.level]) : LEVEL_TITLE[settings.level]}</h1>
           <p>{tab === "groups" || tab === "words" || !PERSONAL ? `${notes.length.toLocaleString()} 词` : LEVEL_TITLE[settings.level]}{token ? ` · ${syncLabel(sync)}` : ""}</p>
         </div>
         <nav className="tabs" aria-label="页面">

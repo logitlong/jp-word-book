@@ -15,6 +15,9 @@ interface Question {
   rule: string;
   stem: string;
   headword: boolean;
+  /** Whether the stem and the options are Japanese, which picks the glyphs they are drawn with. */
+  stemJa: boolean;
+  optionsJa: boolean;
   word: string;
   answer: string;
   /** Built when shown, since ranking distractors across the deck is slow for long quizzes. */
@@ -41,6 +44,8 @@ const examQuestions = (items: ExamItem[]): Question[] =>
         rule: section.rule,
         stem: item.stem,
         headword: item.type === "usage",
+        stemJa: true,
+        optionsJa: true,
         word: item.word,
         answer: item.options[0],
         makeOptions: () => shuffled(item.options),
@@ -97,6 +102,8 @@ function faceQuestion(note: Note, from: Face, to: Face, pool: Note[], meaning: M
     rule: `看${FACE_LABEL[from]}，选出对应的${FACE_LABEL[to]}。`,
     stem,
     headword: from !== "meaning",
+    stemJa: from !== "meaning",
+    optionsJa: to !== "meaning",
     word: note.word,
     answer,
     makeOptions: () => {
@@ -316,14 +323,14 @@ export function Quiz(props: {
           </>
         ) : question ? (
           <>
-            <p className="sheet-meta">{question.section} · {index + 1} / {questions?.length}</p>
-            <p className="exam-rule">{question.rule}</p>
-            <p className={`exam-stem${question.headword ? " word" : ""}`}><Stem text={question.stem} /></p>
+            <p className="sheet-meta"><span lang={props.mode === "exam" ? "ja" : undefined}>{question.section}</span> · {index + 1} / {questions?.length}</p>
+            <p className="exam-rule" lang={props.mode === "exam" ? "ja" : undefined}>{question.rule}</p>
+            <p className={`exam-stem${question.headword ? " word" : ""}`} lang={question.stemJa ? "ja" : undefined}><Stem text={question.stem} /></p>
             <div className="options">
               {options.map((option, i) => {
                 const state = picked === null ? "" : option === question.answer ? "right" : option === picked ? "wrong" : "";
                 return (
-                  <button key={option} className={state} onClick={() => pick(option)}>
+                  <button key={option} className={state} lang={question.optionsJa ? "ja" : undefined} onClick={() => pick(option)}>
                     <kbd>{i + 1}</kbd>{option}
                   </button>
                 );
@@ -331,7 +338,7 @@ export function Quiz(props: {
             </div>
             {picked !== null && (
               <div className="quiz-next">
-                <span>{question.word}{note ? ` ${note.reading} · ${meaning(note)}` : ""}</span>
+                <span><span lang="ja">{question.word}{note ? ` ${note.reading}` : ""}</span>{note ? ` · ${meaning(note)}` : ""}</span>
                 <button className="solid" onClick={next}>{index + 1 === questions?.length ? "看结果" : "下一题"}</button>
               </div>
             )}
@@ -346,7 +353,7 @@ export function Quiz(props: {
                 const total = answered.filter((q) => q.section === section).length;
                 return (
                   <li key={section}>
-                    <span>{section}</span>
+                    <span lang={props.mode === "exam" ? "ja" : undefined}>{section}</span>
                     <b>{total - wrong.filter((q) => q.section === section).length} / {total}</b>
                   </li>
                 );
@@ -356,7 +363,7 @@ export function Quiz(props: {
               <ul className="wrong-list">
                 {wrong.map((item) => {
                   const n = noteOf(item.word);
-                  return <li key={item.section + item.word}><b>{item.word}</b><span>{n?.reading}</span><small>{n ? meaning(n) : ""}</small></li>;
+                  return <li key={item.section + item.word}><b lang="ja">{item.word}</b><span lang="ja">{n?.reading}</span><small>{n ? meaning(n) : ""}</small></li>;
                 })}
               </ul>
             )}

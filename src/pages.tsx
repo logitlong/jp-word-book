@@ -168,11 +168,11 @@ function GrammarPlan({ book, progress, onOpen }: { book: GrammarBook | null; pro
       <div className="plan-title"><span className="plan-tag">文法</span><span className="muted">已导入 {ready.length} / {book.categories.length} 类</span></div>
       {current ? (
         <>
-          <p className="plan-big"><span className="ja">{current.no}. {current.name}</span>{" "}<small className="muted">{current.zh}</small></p>
+          <p className="plan-big"><span lang="ja" className="ja">{current.no}. {current.name}</span>{" "}<small className="muted">{current.zh}</small></p>
           <Meter value={(step + 1) / stepCount(unit)} label="本类学习进度" />
           <p className="goal-text">第 {step + 1} / {stepCount(unit)} 步 · 掌握 {Math.round(unitProgress(current.id, unit, progress.quiz) * 100)}%</p>
           <div className="today-actions">
-            <button className="solid" onClick={() => onOpen(current.id)}>{step > 0 ? "继续学" : "开始学"}{current.name}</button>
+            <button className="solid" onClick={() => onOpen(current.id)}>{step > 0 ? "继续学" : "开始学"}<span lang="ja">{current.name}</span></button>
             {score.wrong > 0 && <button className="ghost" onClick={() => onOpen()}>错题 {score.wrong}</button>}
           </div>
         </>
@@ -205,7 +205,7 @@ function ReadingPlan({ book, progress, onOpen }: { book: ReadingBook | null; pro
         </>
       ) : nextType ? (
         <>
-          <p className="plan-big"><span className="ja">問題{nextType.no}</span> {nextType.zh}</p>
+          <p className="plan-big"><span lang="ja" className="ja">問題{nextType.no}</span> {nextType.zh}</p>
           <Meter value={score.done / score.total} label="读解练习进度" />
           <p className="goal-text">答对 {score.ok} / {score.done}{top?.n ? ` · 最常上当：${book.lesson.traps[top.t].name}（${top.n}）` : ""}</p>
         </>
@@ -438,8 +438,8 @@ export function WordsPage(props: {
             <li key={n.id}>
               <button className="word-open" onClick={() => props.onOpen(n.id, ids)}>
                 <span className={`dot ${status}`} title={STATUS_LABEL[status]} />
-                <b>{n.word}</b>
-                <small>{n.reading} · {STATUS_LABEL[status]}</small>
+                <b lang="ja">{n.word}</b>
+                <small><span lang="ja">{n.reading}</span> · {STATUS_LABEL[status]}</small>
                 <span className="gloss">{n.meaning}</span>
               </button>
               <div className="word-tools">
@@ -586,7 +586,7 @@ export function StatsPage(props: { notes: Note[]; progress: Progress; grammar: G
                     const p = unit ? unitProgress(c.id, unit, progress.quiz) : 0;
                     return (
                       <div key={c.id} className={`stat-row${unit ? "" : " off"}`}>
-                        <span className="ja">{c.no}. {c.name}</span>
+                        <span lang="ja" className="ja">{c.no}. {c.name}</span>
                         <span className="g-bar"><i style={{ width: `${p * 100}%` }} /></span>
                         <span className="muted">{unit ? `${Math.round(p * 100)}%` : "—"}</span>
                       </div>
@@ -604,7 +604,7 @@ export function StatsPage(props: { notes: Note[]; progress: Progress; grammar: G
                     const s = readingScore(reading, progress.quiz, t.id);
                     return (
                       <div key={t.id} className="stat-row">
-                        <span>問題{t.no} {t.zh}</span>
+                        <span><span lang="ja">問題{t.no}</span> {t.zh}</span>
                         <span className="g-bar"><i style={{ width: `${s.total ? (s.ok / s.total) * 100 : 0}%` }} /></span>
                         <span className="muted">{s.ok}/{s.total}</span>
                       </div>
