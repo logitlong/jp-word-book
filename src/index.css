@@ -300,6 +300,16 @@ select { padding-right: 34px !important; background-image: linear-gradient(45deg
 .cloud { display: flex; flex-direction: column; gap: 12px; padding: 20px 0; border-top: 1px solid var(--edge); border-bottom: 1px solid var(--edge); }
 .cloud h3 { margin: 0; font-size: 15px; }
 .cloud .settings-actions { margin-top: 0; }
+.offline { border-bottom: 0; padding-bottom: 0; }
+.offline .goal { margin-top: 0; }
+.offline .settings-actions { align-items: center; }
+.offline .settings-actions .solid { min-height: 44px; padding: 0 16px; font-size: 14px; }
+.offline-option { display: flex; justify-content: space-between; align-items: center; gap: 24px; min-height: 44px; }
+.offline-used { font-size: 13px; }
+.offline-saved { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; color: var(--ink-2); font-size: 14px; }
+.offline-saved li { display: flex; align-items: center; gap: 6px; }
+.offline-saved .lucide { color: var(--green); }
+.error-text { color: var(--red); }
 
 .importer { display: flex; flex-direction: column; align-items: center; gap: 18px; max-width: 520px; margin: 18vh auto 0; padding: 0 24px; text-align: center; }
 .importer h1 { font: 600 40px var(--serif); }

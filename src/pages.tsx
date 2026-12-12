@@ -1,6 +1,7 @@
-import { Star } from "lucide-react";
+import { CircleCheck, Download, Star } from "lucide-react";
 import { PERSONAL } from "./lib/edition";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { startOffline, stopOffline, useOffline } from "./lib/offline";
 import type { Note } from "./lib/apkg";
 import type { QuizMode } from "./Quiz";
 import { grammarScore, savedStep, stepCount, unitProgress, type GrammarBook } from "./lib/grammar";
@@ -15,7 +16,9 @@ import {
   isUnseen,
   learnedOn,
   LEECH_LAPSES,
+  LEVEL_TITLE,
   LEVELS,
+  loadOfflineInfo,
   normalizeProgress,
   recentDays,
   STATUS_LABEL,
@@ -23,6 +26,7 @@ import {
   streak,
   type Group,
   type Level,
+  type OfflineInfo,
   type Progress,
   type Settings,
   type Status,
@@ -652,8 +656,82 @@ function CloudSection({ cloud }: { cloud: CloudControls }) {
   );
 }
 
+const mb = (bytes: number) => `${Math.round(bytes / 1048576)} MB`;
+
+function OfflineSection({ level, privateData, voice }: { level: Level; privateData: boolean; voice: Settings["voice"] }) {
+  const state = useOffline();
+  const levels = LEVELS.filter((l) => privateData || l !== "N1 真题");
+  const [scope, setScope] = useState<"current" | "all">("current");
+  const [neural, setNeural] = useState(voice === 2);
+  const [info, setInfo] = useState<Record<string, OfflineInfo>>({});
+  const [used, setUsed] = useState<number | null>(null);
+  const finished = state.status === "done" || state.status === "stopped";
+  useEffect(() => {
+    void loadOfflineInfo().then((saved) => setInfo(saved ?? {}));
+    void navigator.storage?.estimate?.().then((e) => setUsed(e.usage ?? null), () => undefined);
+  }, [finished]);
+  const busy = state.status === "preparing" || state.status === "running";
+  const start = () =>
+    void startOffline({ levels: scope === "all" ? levels : [level], neural: privateData && neural, privateBooks: PERSONAL && privateData });
+  const saved = levels.filter((l) => info[l]);
+
+  return (
+    <section className="cloud offline">
+      <h3>离线使用</h3>
+      <p className="muted">
+        把词库、释义、单词和例句的发音{PERSONAL && privateData ? "，以及文法和读解" : ""}都存到这台设备上，没网也能完整使用。只下载还没存的部分，可以随时再点一次补齐。N1 词库的全部发音约 300 MB，请在 Wi-Fi 下进行。
+      </p>
+      {saved.length > 0 && (
+        <ul className="offline-saved">
+          {saved.map((l) => (
+            <li key={l}>
+              <CircleCheck size={15} aria-hidden />
+              {LEVEL_TITLE[l]}：{new Date(info[l].at).toLocaleDateString("zh-CN")} 已存
+              {info[l].failed ? <span className="error-text">，{info[l].failed} 个没下成功</span> : ""}
+            </li>
+          ))}
+        </ul>
+      )}
+      {levels.length > 1 && (
+        <Segmented
+          label="下载范围"
+          value={scope}
+          options={[{ value: "current", label: `当前：${LEVEL_TITLE[level]}` }, { value: "all", label: "全部词库" }]}
+          onChange={setScope}
+        />
+      )}
+      {privateData && (
+        <label className="offline-option">包括神经语音
+          <input type="checkbox" checked={neural} disabled={busy} onChange={(e) => setNeural(e.target.checked)} />
+        </label>
+      )}
+      {state.status === "preparing" && <p className="muted">正在整理{LEVEL_TITLE[state.level]}的文件清单…</p>}
+      {(state.status === "running" || finished) && (
+        <>
+          <Meter value={state.total ? state.done / state.total : 1} label="离线下载进度" />
+          <p className="muted">
+            {state.status === "running" ? "正在下载" : state.status === "stopped" ? "已暂停" : "下载完成"} {state.done.toLocaleString()} / {state.total.toLocaleString()}
+            {state.failed > 0 && <span className="error-text"> · {state.failed} 个失败，再点一次下载会重试</span>}
+          </p>
+        </>
+      )}
+      {state.status === "error" && <p className="error">{state.message}</p>}
+      <div className="settings-actions">
+        {busy ? (
+          <button className="ghost" onClick={stopOffline}>暂停</button>
+        ) : (
+          <button className="solid" onClick={start}><Download size={18} aria-hidden />{state.status === "stopped" ? "继续下载" : "下载到本地"}</button>
+        )}
+        {used !== null && <span className="muted offline-used">已占用 {mb(used)}</span>}
+      </div>
+    </section>
+  );
+}
+
 export function SettingsPanel(props: {
   settings: Settings;
+  /** A token reaches the private repository: the exam list, neural voice, grammar and reading. */
+  privateData: boolean;
   progress: Progress;
   cloud: CloudControls;
   onChange: (patch: Partial<Settings>) => void;
@@ -704,6 +782,7 @@ export function SettingsPanel(props: {
           <input type="checkbox" checked={settings.autoplay}
             onChange={(e) => onChange({ autoplay: e.target.checked })} />
         </label>
+        <OfflineSection level={settings.level} privateData={props.privateData} voice={settings.voice} />
         {PERSONAL ? (
           <CloudSection cloud={props.cloud} />
         ) : (

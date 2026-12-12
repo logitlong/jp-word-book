@@ -55,6 +55,7 @@ type SyncState =
   | { status: "error"; message: string };
 
 function syncLabel(sync: SyncState) {
+  if (!navigator.onLine) return "离线中，联网后自动同步";
   if (sync.status === "error") return "同步失败";
   if (sync.status === "syncing") return "同步中…";
   if (sync.status === "ok") {
@@ -274,7 +275,11 @@ export default function App() {
     void runSyncRef.current();
     const onVisibility = () => void runSyncRef.current();
     document.addEventListener("visibilitychange", onVisibility);
-    return () => document.removeEventListener("visibilitychange", onVisibility);
+    window.addEventListener("online", onVisibility);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("online", onVisibility);
+    };
   }, [token]);
 
   useEffect(() => {
@@ -629,6 +634,7 @@ export default function App() {
       {showSettings && (
         <SettingsPanel
           settings={settings}
+          privateData={!!token}
           progress={progress}
           cloud={{
             connected: !!token,

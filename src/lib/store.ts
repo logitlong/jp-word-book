@@ -1,4 +1,4 @@
-import { clear, createStore, del, get, set, setMany } from "idb-keyval";
+import { clear, createStore, del, get, keys, set, setMany } from "idb-keyval";
 import { PERSONAL } from "./edition";
 
 // Both sites share one origin, so the public one must never open the owner's database.
@@ -85,6 +85,18 @@ export function normalizeProgress(saved?: Partial<Progress> & { mastered?: Recor
 }
 
 export const loadAudio = (name: string) => get<Blob>(`audio:${name}`, db);
+/** Every key on the device, so a download can skip what it already holds without reading each file. */
+export const storedKeys = async () => new Set((await keys(db)).map(String));
+export const loadOfflineInfo = () => get<Record<string, OfflineInfo>>("offline", db);
+export const saveOfflineInfo = (info: Record<string, OfflineInfo>) => set("offline", info, db);
+
+/** What the last offline download left on the device, per level. */
+export interface OfflineInfo {
+  at: string;
+  total: number;
+  missing: number;
+  failed: number;
+}
 export const saveAudio = (name: string, blob: Blob) => set(`audio:${name}`, blob, db);
 export const loadProgress = async () => normalizeProgress(await get("progress", db));
 export const saveProgress = (p: Progress) => set("progress", p, db);

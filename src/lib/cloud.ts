@@ -80,11 +80,7 @@ export const loadExampleAudio = (name: string) => fetchPublicAudio(`example:${na
 async function fetchPublicAudio(key: string, path: string) {
   const cached = await loadAudio(key);
   if (cached) return cached;
-  const res = await fetch(`${PUBLIC_DECK}/${path}`).catch(() => null);
-  if (!res?.ok) return undefined;
-  const blob = new Blob([await res.arrayBuffer()], { type: "audio/mpeg" });
-  await saveAudio(key, blob);
-  return blob;
+  return (await storeAudio(key, () => fetch(`${PUBLIC_DECK}/${path}`))).blob;
 }
 
 async function fetchPrivateAudio(key: string, path: string) {
@@ -92,11 +88,38 @@ async function fetchPrivateAudio(key: string, path: string) {
   if (cached) return cached;
   const token = await loadToken();
   if (!token) return undefined;
-  const res = await request(token, path, "application/vnd.github.raw+json").catch(() => null);
-  if (!res?.ok) return undefined;
+  return (await storeAudio(key, () => request(token, path, "application/vnd.github.raw+json"))).blob;
+}
+
+/** A file the deck does not have is "missing"; one that could not be reached is "failed" and worth retrying. */
+export type FetchOutcome = "ok" | "missing" | "failed";
+
+async function storeAudio(key: string, get: () => Promise<Response>): Promise<{ outcome: FetchOutcome; blob?: Blob }> {
+  const res = await get().catch(() => null);
+  if (!res) return { outcome: "failed" };
+  if (res.status === 404) return { outcome: "missing" };
+  if (!res.ok) return { outcome: "failed" };
   const blob = new Blob([await res.arrayBuffer()], { type: "audio/mpeg" });
   await saveAudio(key, blob);
-  return blob;
+  return { outcome: "ok", blob };
+}
+
+/** Audio for the offline download, under the same keys the player reads. */
+export const audioKey = {
+  word: (name: string) => name,
+  example: (name: string) => `example:${name}`,
+  neural: (id: string) => `neural:${id}`,
+};
+
+export async function prefetchAudio(kind: keyof typeof audioKey, name: string): Promise<FetchOutcome> {
+  const key = audioKey[kind](name);
+  if (kind === "neural") {
+    const token = await loadToken();
+    if (!token) return "failed";
+    return (await storeAudio(key, () => request(token, `${NEURAL_DIR}/${name}.mp3`, "application/vnd.github.raw+json"))).outcome;
+  }
+  const path = kind === "word" ? `audio/${encodeURIComponent(name)}` : `examples/${name}.mp3`;
+  return (await storeAudio(key, () => fetch(`${PUBLIC_DECK}/${path}`))).outcome;
 }
 
 export interface Sense {

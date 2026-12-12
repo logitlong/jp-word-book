@@ -44,7 +44,7 @@ self.addEventListener("fetch", (event) => {
           if (response.ok) await cache.put("./", response.clone());
           return response;
         } catch {
-          return (await cache.match("./")) ?? Response.error();
+          return (await cache.match("./", { ignoreVary: true })) ?? Response.error();
         }
       })(),
     );
@@ -54,7 +54,8 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(
     (async () => {
       const cache = await caches.open(CACHE);
-      const cached = await cache.match(request);
+      // Install stored these without the Origin header that module scripts send, so Vary must not split them.
+      const cached = await cache.match(request, { ignoreVary: true });
       if (cached) return cached;
       const response = await fetch(request);
       if (response.ok) await cache.put(request, response.clone());
