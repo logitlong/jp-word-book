@@ -60,15 +60,21 @@ async function tasksFor(notes: Note[], neural: boolean): Promise<Task[]> {
   const tasks: Task[] = [];
   for (const note of notes) {
     if (note.audio) tasks.push({ kind: "word", name: note.audio });
-    // Words outside the deck only have the neural reading.
-    if (!note.audio || neural) tasks.push({ kind: "neural", name: note.id });
+    // Words outside the deck only have the neural reading; textbook words only have their own recordings.
+    if (!note.audio || (neural && !note.audio.includes("/"))) tasks.push({ kind: "neural", name: note.id });
   }
   const units = await Promise.all([...new Set(notes.map((n) => n.unit))].map(loadUnitEntries));
   for (const unit of units) {
     for (const entry of Object.values(unit)) {
       // The exam list has no example recordings, the same rule the word card follows.
       if (entry.sittings) continue;
-      entry.senses.forEach((sense, i) => sense.examples.forEach((_, j) => tasks.push({ kind: "example", name: `${entry.id}-${i}-${j}` })));
+      entry.senses.forEach((sense, i) =>
+        sense.examples.forEach((example, j) => {
+          // Textbook examples carry their own recording, and those without one have none to fetch.
+          if (example.audio) tasks.push({ kind: "word", name: example.audio });
+          else if (!example.from) tasks.push({ kind: "example", name: `${entry.id}-${i}-${j}` });
+        }),
+      );
     }
   }
   return tasks;

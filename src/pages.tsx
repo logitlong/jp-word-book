@@ -18,6 +18,7 @@ import {
   LEECH_LAPSES,
   LEVEL_TITLE,
   LEVELS,
+  PRIVATE_LEVELS,
   loadOfflineInfo,
   normalizeProgress,
   recentDays,
@@ -660,7 +661,7 @@ const mb = (bytes: number) => `${Math.round(bytes / 1048576)} MB`;
 
 function OfflineSection({ level, privateData, voice }: { level: Level; privateData: boolean; voice: Settings["voice"] }) {
   const state = useOffline();
-  const levels = LEVELS.filter((l) => privateData || l !== "N1 真题");
+  const levels = LEVELS.filter((l) => privateData || !PRIVATE_LEVELS.includes(l));
   const [scope, setScope] = useState<"current" | "all">("current");
   const [neural, setNeural] = useState(voice === 2);
   const [info, setInfo] = useState<Record<string, OfflineInfo>>({});

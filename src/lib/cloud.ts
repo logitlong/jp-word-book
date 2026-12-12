@@ -118,10 +118,12 @@ export const audioKey = {
 
 export async function prefetchAudio(kind: keyof typeof audioKey, name: string): Promise<FetchOutcome> {
   const key = audioKey[kind](name);
-  if (kind === "neural") {
+  // Neural readings and private deck recordings (named by their path, like `zonghe-b2/audio/x.mp3`) need the token.
+  const privatePath = kind === "neural" ? `${NEURAL_DIR}/${name}.mp3` : kind === "word" && name.includes("/") ? `deck/${name}` : "";
+  if (privatePath) {
     const token = await loadToken();
     if (!token) return "failed";
-    return (await storeAudio(key, () => request(token, `${NEURAL_DIR}/${name}.mp3`, "application/vnd.github.raw+json"))).outcome;
+    return (await storeAudio(key, () => request(token, privatePath, "application/vnd.github.raw+json"))).outcome;
   }
   const path = kind === "word" ? `audio/${encodeURIComponent(name)}` : `examples/${name}.mp3`;
   return (await storeAudio(key, () => fetch(`${PUBLIC_DECK}/${path}`))).outcome;
