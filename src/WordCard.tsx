@@ -88,6 +88,8 @@ export function WordCard(props: Props) {
   const playRequest = useRef(0);
   const [entry, setEntry] = useState<WordEntry | undefined>();
   const examOnly = !note.audio;
+  /** Words from a private deck folder (the textbook) only have their own recordings, no neural reading. */
+  const ownAudio = note.audio.includes("/");
 
   useEffect(() => {
     let current = true;
@@ -131,10 +133,10 @@ export function WordCard(props: Props) {
     () =>
       playFrom("word", async () => {
         // Exam words outside the deck only have the neural reading.
-        if (examOnly || (settings.voice === 2 && props.extras)) return loadNeuralAudio(note.id);
+        if (examOnly || (settings.voice === 2 && props.extras && !ownAudio)) return loadNeuralAudio(note.id);
         return note.audio ? loadWordAudio(note.audio) : undefined;
       }),
-    [note, examOnly, settings.voice, props.extras, playFrom],
+    [note, examOnly, ownAudio, settings.voice, props.extras, playFrom],
   );
 
   useEffect(() => stop, [note.id, stop]);
@@ -267,7 +269,7 @@ export function WordCard(props: Props) {
                   <button className={`listen${playing === "word" ? " playing" : ""}`} onClick={() => void play()}>
                     <span className="play-dot"><Volume2 size={20} aria-hidden /></span>听发音<kbd>R</kbd>
                   </button>
-{props.extras && !examOnly && (
+{props.extras && !examOnly && !ownAudio && (
                   <div className="voices" role="group" aria-label="声音">
                     <button className={settings.voice === 1 ? "active" : ""} onClick={() => props.onVoice(1)}>
                       牌组语音
@@ -295,11 +297,15 @@ export function WordCard(props: Props) {
                         {sense.ja && <p className="sense-ja" lang="ja">{sense.ja}</p>}
                         {sense.examples.map((example, j) => (
                           <div className="example" key={j}>
-                            {!entry.sittings && (
+                            {!entry.sittings && (!ownAudio || example.audio) && (
                               <button
                                 className={`example-play${playing === `${note.id}-${i}-${j}` ? " playing" : ""}`}
                                 aria-label="听例句"
-                                onClick={() => void playFrom(`${note.id}-${i}-${j}`, () => loadExampleAudio(`${note.id}-${i}-${j}`))}
+                                onClick={() =>
+                                  void playFrom(`${note.id}-${i}-${j}`, () =>
+                                    example.audio ? loadWordAudio(example.audio) : loadExampleAudio(`${note.id}-${i}-${j}`),
+                                  )
+                                }
                               >
                                 <Volume2 size={15} aria-hidden />
                               </button>
@@ -307,6 +313,7 @@ export function WordCard(props: Props) {
                             <div>
                               <p lang="ja">{example.ja}</p>
                               {example.zh && <p>{example.zh}</p>}
+                              {example.from && <p className="example-from">{example.from}</p>}
                             </div>
                           </div>
                         ))}

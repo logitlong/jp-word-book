@@ -9,6 +9,8 @@ const API = "https://api.github.com/repos/logitlong/jp-word-book-data/contents";
 const PUBLIC_DECK = "https://logitlong.github.io/jlpt-words/deck";
 const NEURAL_DIR = "deck/neural";
 const EXAM_DIR = "deck/exam-words";
+/** Private word lists by level; each folder holds notes.json, entries.json and its own audio. */
+const PRIVATE_DIR: Partial<Record<Level, string>> = { "N1 真题": EXAM_DIR, 综合2: "deck/zonghe-b2" };
 /** Bump when entry files change, so devices fetch them again. */
 const ENTRIES_VERSION = 2;
 const PROGRESS_FILE = "progress.json";
@@ -49,7 +51,8 @@ export async function checkToken(token: string) {
 }
 
 export async function downloadNotes(level: Level) {
-  if (level === "N1 真题") return JSON.parse(await readPrivateText(`${EXAM_DIR}/notes.json`)) as { name: string; notes: Note[] };
+  const dir = PRIVATE_DIR[level];
+  if (dir) return JSON.parse(await readPrivateText(`${dir}/notes.json`)) as { name: string; notes: Note[] };
   const path = level === "N1" ? "notes.json" : `${level.toLowerCase()}/notes.json`;
   const res = await fetch(`${PUBLIC_DECK}/${path}?v=${DECK_VERSION}`).catch(() => {
     throw new CloudError(0, "词库没有加载到，请检查网络后重试。");
@@ -60,7 +63,7 @@ export async function downloadNotes(level: Level) {
 
 export async function readPrivateText(path: string) {
   const token = await loadToken();
-  if (!token) throw new CloudError(401, "N1 真题需要先填写访问令牌");
+  if (!token) throw new CloudError(401, "这个词库需要先填写访问令牌");
   const res = await request(token, path, "application/vnd.github.raw+json").catch(() => {
     throw new CloudError(0, "词库没有加载到，请检查网络后重试。");
   });
@@ -69,7 +72,9 @@ export async function readPrivateText(path: string) {
 }
 
 /** Audio is fetched the first time a word plays, then kept on the device. */
-export const loadWordAudio = (name: string) => fetchPublicAudio(name, `audio/${encodeURIComponent(name)}`);
+export const loadWordAudio = (name: string) =>
+  // Private decks name their audio by path inside the private deck folder, e.g. `zonghe-b2/audio/x.mp3`.
+  name.includes("/") ? fetchPrivateAudio(name, `deck/${name}`) : fetchPublicAudio(name, `audio/${encodeURIComponent(name)}`);
 
 /** The generated neural reading of a word, stored by note id. */
 export const loadNeuralAudio = (id: string) => fetchPrivateAudio(`neural:${id}`, `${NEURAL_DIR}/${id}.mp3`);
@@ -126,7 +131,8 @@ export interface Sense {
   pos: string;
   zh: string;
   ja: string;
-  examples: { ja: string; zh: string }[];
+  /** Textbook examples carry their own recording (a path like word audio) and where in the book they come from. */
+  examples: { ja: string; zh: string; audio?: string; from?: string }[];
 }
 
 export interface WordEntry {
@@ -155,12 +161,12 @@ async function fetchUnitEntries(id: string) {
   return entries;
 }
 
-/** The exam word list keeps every sitting's entries in one private file. */
-async function fetchExamEntries() {
-  const key = `${ENTRIES_VERSION}:exam-words`;
+/** Private word lists keep all their entries in one file. */
+async function fetchPrivateEntries(dir: string) {
+  const key = `${ENTRIES_VERSION}:${dir.replace(/^deck\//, "")}`;
   const cached = await loadEntries<UnitEntries>(key);
   if (cached) return cached;
-  const list = JSON.parse(await readPrivateText(`${EXAM_DIR}/entries.json`)) as WordEntry[];
+  const list = JSON.parse(await readPrivateText(`${dir}/entries.json`)) as WordEntry[];
   const entries = Object.fromEntries(list.map((entry) => [entry.id, entry]));
   await saveEntries(key, entries);
   return entries;
@@ -168,14 +174,15 @@ async function fetchExamEntries() {
 
 /** Rewritten entries for a deck unit; units without them yet resolve to nothing. */
 export function loadUnitEntries(unit: string) {
-  if (/^\d{4}\.\d{2}/.test(unit)) {
-    if (!unitEntries.has("exam-words")) {
-      unitEntries.set("exam-words", fetchExamEntries().catch(() => {
-        unitEntries.delete("exam-words");
+  const dir = /^\d{4}\.\d{2}/.test(unit) ? EXAM_DIR : /^综合2-/.test(unit) ? PRIVATE_DIR.综合2! : "";
+  if (dir) {
+    if (!unitEntries.has(dir)) {
+      unitEntries.set(dir, fetchPrivateEntries(dir).catch(() => {
+        unitEntries.delete(dir);
         return {};
       }));
     }
-    return unitEntries.get("exam-words")!;
+    return unitEntries.get(dir)!;
   }
   const [, level, part] = unit.match(/(N\d)-(\w+)$/) ?? [];
   if (!part) return Promise.resolve<UnitEntries>({});

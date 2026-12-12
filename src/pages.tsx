@@ -323,7 +323,7 @@ export function GroupsPage(props: {
                 <button className="ghost small" disabled={!due.length} onClick={() => props.onStudy(`${group.title}复习`, due.map((n) => n.id))}>
                   复习 {due.length}
                 </button>
-                {settings.level !== "N1 真题" && <button className="ghost small" onClick={() => props.onQuiz(group, "exam")}>真题测验</button>}
+                {settings.level !== "N1 真题" && settings.level !== "综合2" && <button className="ghost small" onClick={() => props.onQuiz(group, "exam")}>真题测验</button>}
                 <button className="ghost small" onClick={() => props.onQuiz(group, "words")}>单词测验</button>
                 <button className="ghost small" onClick={() => props.onBrowse(group)}>词表</button>
                 <button className="ghost small" onClick={() => props.onSprint(group.title, group.notes)}>速刷</button>

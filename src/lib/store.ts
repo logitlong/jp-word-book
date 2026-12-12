@@ -13,11 +13,12 @@ export type { Grade, Progress };
 
 export type StudyMode = "read" | "listen" | "recall";
 
-const ALL_LEVELS = ["N1", "N5", "N1 真题"] as const;
+const ALL_LEVELS = ["N1", "N5", "N1 真题", "综合2"] as const;
 export type Level = (typeof ALL_LEVELS)[number];
-/** The exam word list is a teacher's handout, so it stays in the private repository and off the public site. */
-export const LEVELS = ALL_LEVELS.filter((level) => PERSONAL || level !== "N1 真题");
-export const LEVEL_TITLE: Record<Level, string> = { N1: "无敌绿宝书 N1", N5: "无敌绿宝书 N5", "N1 真题": "N1 真题" };
+/** Levels whose word lists live in the private repository (a teacher's handout, a textbook), never on the public site. */
+export const PRIVATE_LEVELS: readonly Level[] = ["N1 真题", "综合2"];
+export const LEVELS = ALL_LEVELS.filter((level) => PERSONAL || !PRIVATE_LEVELS.includes(level));
+export const LEVEL_TITLE: Record<Level, string> = { N1: "无敌绿宝书 N1", N5: "无敌绿宝书 N5", "N1 真题": "N1 真题", 综合2: "综合日语 第二册" };
 
 export interface Settings {
   level: Level;
@@ -208,6 +209,8 @@ export interface Group {
 }
 
 const unitTitle = (unit: string) => {
+  const textbook = unit.match(/^综合\d-(\d+)-(\d+)$/);
+  if (textbook) return `第 ${Number(textbook[1])} 课 ユニット${textbook[2]}`;
   const part = unit.match(/-(\w+)$/)?.[1];
   if (!part) return unit;
   return /^\d+$/.test(part) ? `第 ${part} 单元` : `${part} 单元`;

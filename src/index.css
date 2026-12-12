@@ -253,6 +253,7 @@ kbd { font: 12px var(--sans); padding: 2px 6px; border: 1px solid var(--edge); b
 .example-play { flex: none; display: grid; place-items: center; width: 30px; height: 30px; margin-top: 1px; border-radius: 50%; background: var(--green-soft); color: var(--green); font-size: 10px; }
 .example p { margin: 0; color: var(--muted); }
 .example p[lang] { color: var(--ink); font-family: var(--serif); font-size: calc(15px * var(--card-scale, 1)); }
+.example p.example-from { font-size: calc(12px * var(--card-scale, 1)); opacity: .75; }
 .sheet .segmented { align-self: flex-start; margin-top: 18px; }
 .sheet .segmented button { padding: 0 14px; }
 .count-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 10px; margin-top: 24px; }
