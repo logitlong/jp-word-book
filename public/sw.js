@@ -32,6 +32,8 @@ self.addEventListener("fetch", (event) => {
   const { request } = event;
   const url = new URL(request.url);
   if (request.method !== "GET" || url.origin !== location.origin || !url.pathname.startsWith(SCOPE)) return;
+  // Deck files are kept by the app itself in IndexedDB; caching them here too would store everything twice.
+  if (url.pathname.startsWith(`${SCOPE}deck/`)) return;
 
   if (request.mode === "navigate") {
     // Network first, so a new version shows up as soon as the device is online.

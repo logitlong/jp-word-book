@@ -1,5 +1,4 @@
 import { CircleCheck, Download, Star } from "lucide-react";
-import { PERSONAL } from "./lib/edition";
 import { useEffect, useMemo, useState } from "react";
 import { startOffline, stopOffline, useOffline } from "./lib/offline";
 import type { Note } from "./lib/apkg";
@@ -109,21 +108,12 @@ export function TodayPage(props: {
         <div className="today-stats">
           <div><b>{(log?.new ?? 0) + (log?.review ?? 0)}</b><span>今日背词</span></div>
           <div><b>{queue.due.length}</b><span>待复习</span></div>
-          {PERSONAL ? (
-            <>
-              <div><b>{answeredToday(progress, "g:")}</b><span>今日文法题</span></div>
-              <div><b>{answeredToday(progress, "r:")}</b><span>今日读解题</span></div>
-            </>
-          ) : (
-            <>
-              <div><b>{queue.fresh.length}</b><span>今日新词</span></div>
-              <div><b>{streak(progress)}</b><span>连续打卡（天）</span></div>
-            </>
-          )}
+          <div><b>{answeredToday(progress, "g:")}</b><span>今日文法题</span></div>
+          <div><b>{answeredToday(progress, "r:")}</b><span>今日读解题</span></div>
         </div>
       </section>
 
-      <div className={PERSONAL ? "plan" : ""}>
+      <div className="plan">
         <section className="today plan-card">
           <div className="plan-title">
             <span className="plan-tag">单词</span>
@@ -154,8 +144,8 @@ export function TodayPage(props: {
           </ul>
         </section>
 
-        {PERSONAL && <GrammarPlan book={grammar} progress={progress} onOpen={props.onGrammar} />}
-        {PERSONAL && <ReadingPlan book={reading} progress={progress} onOpen={props.onReading} />}
+        <GrammarPlan book={grammar} progress={progress} onOpen={props.onGrammar} />
+        <ReadingPlan book={reading} progress={progress} onOpen={props.onReading} />
       </div>
     </>
   );
@@ -520,26 +510,17 @@ export function StatsPage(props: { notes: Note[]; progress: Progress; grammar: G
       <section className="overview">
         <div><b>{streak(progress)}</b><span>连续打卡（天）</span></div>
         <div><b>{Object.keys(progress.log).length}</b><span>累计学习（天）</span></div>
-        {PERSONAL ? (
-          <>
-            <div><b>{gScore ? pct(gScore.ok, gScore.done) : "—"}</b><span>文法题正确率</span></div>
-            <div><b>{rScore ? pct(rScore.ok, rScore.done) : "—"}</b><span>读解题正确率</span></div>
-          </>
-        ) : (
-          <>
-            <div><b>{notes.filter((n) => progress.cards[n.id]).length.toLocaleString()}</b><span>已背过的词</span></div>
-            <div><b>{retention === null ? "—" : `${retention}%`}</b><span>复习记住率</span></div>
-          </>
-        )}
+        <div><b>{gScore ? pct(gScore.ok, gScore.done) : "—"}</b><span>文法题正确率</span></div>
+        <div><b>{rScore ? pct(rScore.ok, rScore.done) : "—"}</b><span>读解题正确率</span></div>
       </section>
 
-      {PERSONAL && <h2 className="stats-h">单词</h2>}
+      <h2 className="stats-h">单词</h2>
       <section className="overview">
         {(["new", "learning", "mastered", "familiar"] as Status[]).map((s) => (
           <div key={s}><b>{countOf(notes, progress, s).toLocaleString()}</b><span>{STATUS_LABEL[s]}</span></div>
         ))}
       </section>
-      {PERSONAL && <p className="muted stats-note">复习记住率 {retention === null ? "—" : `${retention}%`}</p>}
+      <p className="muted stats-note">复习记住率 {retention === null ? "—" : `${retention}%`}</p>
       <section className="panel">
         <h2>近 30 天背词量</h2>
         <Bars
@@ -565,7 +546,6 @@ export function StatsPage(props: { notes: Note[]; progress: Progress; grammar: G
         />
       </section>
 
-      {PERSONAL && (
         <>
           <h2 className="stats-h">文法 · 读解</h2>
           <section className="panel">
@@ -629,7 +609,6 @@ export function StatsPage(props: { notes: Note[]; progress: Progress; grammar: G
             </section>
           </div>
         </>
-      )}
     </>
   );
 }
@@ -673,14 +652,14 @@ function OfflineSection({ level, privateData, voice }: { level: Level; privateDa
   }, [finished]);
   const busy = state.status === "preparing" || state.status === "running";
   const start = () =>
-    void startOffline({ levels: scope === "all" ? levels : [level], neural: privateData && neural, privateBooks: PERSONAL && privateData });
+    void startOffline({ levels: scope === "all" ? levels : [level], neural: privateData && neural, privateBooks: privateData });
   const saved = levels.filter((l) => info[l]);
 
   return (
     <section className="cloud offline">
       <h3>离线使用</h3>
       <p className="muted">
-        把词库、释义、单词和例句的发音{PERSONAL && privateData ? "，以及文法和读解" : ""}都存到这台设备上，没网也能完整使用。只下载还没存的部分，可以随时再点一次补齐。N1 词库的全部发音约 300 MB，请在 Wi-Fi 下进行。
+        把词库、释义、单词和例句的发音{privateData ? "，以及文法和读解" : ""}都存到这台设备上，没网也能完整使用。只下载还没存的部分，可以随时再点一次补齐。N1 词库的全部发音约 300 MB，请在 Wi-Fi 下进行。
       </p>
       {saved.length > 0 && (
         <ul className="offline-saved">
@@ -784,11 +763,7 @@ export function SettingsPanel(props: {
             onChange={(e) => onChange({ autoplay: e.target.checked })} />
         </label>
         <OfflineSection level={settings.level} privateData={props.privateData} voice={settings.voice} />
-        {PERSONAL ? (
-          <CloudSection cloud={props.cloud} />
-        ) : (
-          <p className="muted local-note">学习进度保存在这台设备的浏览器里。换设备或清理浏览器数据前，请先导出进度，到新设备上恢复。</p>
-        )}
+        <CloudSection cloud={props.cloud} />
         <p className="muted shortcut">
           快捷键：空格 翻面，翻面后再按一次算认识；D 不认识；R 发音；F 已熟悉；S 生词本；Z 撤销；← → 翻词；Esc 关闭
         </p>

@@ -5,8 +5,8 @@ import { DECK_VERSION, loadAudio, loadEntries, loadToken, saveAudio, saveEntries
 import { mergeProgress, type Progress } from "./sync";
 
 const API = "https://api.github.com/repos/logitlong/jp-word-book-data/contents";
-/** The word list, entries and deck audio are public; everything else needs a token. */
-const PUBLIC_DECK = "https://logitlong.github.io/jlpt-words/deck";
+/** The N1 and N5 word lists, entries and audio are served with the site itself; everything else needs a token. */
+const PUBLIC_DECK = `${import.meta.env.BASE_URL}deck`;
 const NEURAL_DIR = "deck/neural";
 const EXAM_DIR = "deck/exam-words";
 /** Private word lists by level; each folder holds notes.json, entries.json and its own audio. */

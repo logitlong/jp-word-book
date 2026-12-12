@@ -2,7 +2,6 @@ import { Moon, Settings as SettingsIcon, Sun } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { parseApkg, type Note } from "./lib/apkg";
 import { checkToken, downloadNotes, syncProgress } from "./lib/cloud";
-import { PERSONAL } from "./lib/edition";
 import { mergeProgress, stampChanges } from "./lib/sync";
 import {
   buildGroups,
@@ -70,8 +69,8 @@ type Tab = "today" | "groups" | "words" | "grammar" | "reading" | "stats";
 const TABS: { value: Tab; label: string; also?: Tab }[] = [
   { value: "today", label: "今日" },
   { value: "groups", label: "单词", also: "words" },
-  // The grammar content lives in the private repository, so only the owner's site has the tabs.
-  ...(PERSONAL ? [{ value: "grammar" as Tab, label: "文法" }, { value: "reading" as Tab, label: "读解" }] : []),
+  { value: "grammar", label: "文法" },
+  { value: "reading", label: "读解" },
   { value: "stats", label: "统计" },
 ];
 
@@ -183,12 +182,10 @@ function Importer({ level, needsToken, hasDeck, onDone, onBack }: { level: Level
         <>
           <button className="solid" onClick={() => void load()}>重试</button>
           {level !== "N1" && <button className="ghost" onClick={onBack}>返回 N1</button>}
-          {PERSONAL && (
-            <label className="ghost file">
-              或选择本机 .apkg 文件
-              <input type="file" accept=".apkg" onChange={(e) => void onFile(e.target.files?.[0])} />
-            </label>
-          )}
+          <label className="ghost file">
+            或选择本机 .apkg 文件
+            <input type="file" accept=".apkg" onChange={(e) => void onFile(e.target.files?.[0])} />
+          </label>
         </>
       )}
     </main>
@@ -283,7 +280,7 @@ export default function App() {
   }, [token]);
 
   useEffect(() => {
-    if (!PERSONAL || !token) return;
+    if (!token) return;
     loadGrammar().then(setGrammar, () => undefined);
     loadReading().then(setReading, () => undefined);
   }, [token]);
@@ -337,7 +334,7 @@ export default function App() {
   const byId = useMemo(() => new Map((notes ?? []).map((n) => [n.id, n])), [notes]);
 
   if (!ready) return null;
-  const needsToken = PERSONAL && !token;
+  const needsToken = !token;
   if (!notes || needsToken) {
     return (
       <Importer
@@ -453,8 +450,8 @@ export default function App() {
     <div className="page">
       <header className="top-bar">
         <div>
-          <h1 lang={PERSONAL && tab === "today" ? "ja" : undefined}>{PERSONAL ? (PAGE_TITLE[tab] ?? LEVEL_TITLE[settings.level]) : LEVEL_TITLE[settings.level]}</h1>
-          <p>{tab === "groups" || tab === "words" || !PERSONAL ? `${notes.length.toLocaleString()} 词` : LEVEL_TITLE[settings.level]}{token ? ` · ${syncLabel(sync)}` : ""}</p>
+          <h1 lang={tab === "today" ? "ja" : undefined}>{PAGE_TITLE[tab] ?? LEVEL_TITLE[settings.level]}</h1>
+          <p>{tab === "groups" || tab === "words" ? `${notes.length.toLocaleString()} 词` : LEVEL_TITLE[settings.level]}{token ? ` · ${syncLabel(sync)}` : ""}</p>
         </div>
         <nav className="tabs" aria-label="页面">
           {TABS.map((t) => {
@@ -657,7 +654,7 @@ export default function App() {
             setShowSettings(false);
           }}
           onResetProgress={() => {
-            if (!confirm(`确定重置学习进度吗？复习安排、已熟悉、学习记录和统计都会清空${PERSONAL ? "，已连接的设备也会同步清空" : ""}。牌组、生词本和笔记保留。这一步不能撤销，建议先导出进度。`)) return;
+            if (!confirm(`确定重置学习进度吗？复习安排、已熟悉、学习记录和统计都会清空，已连接的设备也会同步清空。牌组、生词本和笔记保留。这一步不能撤销，建议先导出进度。`)) return;
             undoStack.current = [];
             setOpen(null);
             setSummary(null);

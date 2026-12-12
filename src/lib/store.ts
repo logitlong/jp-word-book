@@ -1,9 +1,7 @@
-import { clear, createStore, del, get, keys, set, setMany } from "idb-keyval";
-import { PERSONAL } from "./edition";
+import { clear, del, get, keys, set, setMany } from "idb-keyval";
 
-// Both sites share one origin, so the public one must never open the owner's database.
-// The store keeps the site's first name: renaming it would lose every visitor's saved progress.
-const db = PERSONAL ? undefined : createStore("n1-word-book", "keyval");
+// idb-keyval's default store: the site has always kept its data there.
+const db = undefined;
 import { createEmptyCard, fsrs, Rating, type Card, type Grade } from "ts-fsrs";
 import type { Note, ParsedDeck } from "./apkg";
 import { emptyProgress, type Progress } from "./sync";
@@ -15,9 +13,9 @@ export type StudyMode = "read" | "listen" | "recall";
 
 const ALL_LEVELS = ["N1", "N5", "N1 真题", "综合2"] as const;
 export type Level = (typeof ALL_LEVELS)[number];
-/** Levels whose word lists live in the private repository (a teacher's handout, a textbook), never on the public site. */
+/** Levels whose word lists live in the private repository (a teacher's handout, a textbook) and need the token. */
 export const PRIVATE_LEVELS: readonly Level[] = ["N1 真题", "综合2"];
-export const LEVELS = ALL_LEVELS.filter((level) => PERSONAL || !PRIVATE_LEVELS.includes(level));
+export const LEVELS = ALL_LEVELS;
 export const LEVEL_TITLE: Record<Level, string> = { N1: "无敌绿宝书 N1", N5: "无敌绿宝书 N5", "N1 真题": "N1 真题", 综合2: "综合日语 第二册" };
 
 export interface Settings {

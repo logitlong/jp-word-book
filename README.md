@@ -1,13 +1,8 @@
 # 合格線
 
-看得见声调的 JLPT 背词本。
+看得见声调的 JLPT 背词本：https://logitlong.github.io/jp-word-book/ ，必须填访问令牌，进度同步到私有仓库，并有神经语音。
 
-无敌绿宝书背词网页，目前有 N1 和 N5，私人版另有 N1 真题，有两个站点：
-
-- 公开版 https://logitlong.github.io/jlpt-words/ ：打开就能用，进度保存在本机，可导出和恢复。
-- 私人版 https://logitlong.github.io/jp-word-book/ ：必须填访问令牌，进度同步到私有仓库，并有神经语音。
-
-词表、词条、牌组音频和例句音频来自公开仓库 [jlpt-words](https://github.com/logitlong/jlpt-words)，第一次使用时加载，并留在设备上。N1 真题的词表是老师的讲义，只放在私有仓库的 `deck/exam-words`。
+词库有无敌绿宝书 N1、N5，N1 真题，综合日语第二册。N1 和 N5 的词表、词条、牌组音频和例句音频放在 `public/deck`，和网站一起发布，第一次使用时加载，并留在设备上。N1 真题（老师的讲义）和综合日语（教材和官方录音）只放在私有仓库 jp-word-book-data 的 `deck/` 下。
 
 ```bash
 npm install
@@ -18,6 +13,6 @@ npm run dev
 
 ## 部署
 
-推送到 `main` 会更新私人版。公开版用 `zsh scripts/deploy-public.sh` 发布。
+推送到 `main` 会更新网站。
 
 手机和 iPad 上建议用分享菜单的“添加到主屏幕”，之后像 App 一样全屏打开，没有网络时也能打开。主屏幕上的 App 和浏览器的数据分开保存。
